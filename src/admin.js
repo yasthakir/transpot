@@ -11,8 +11,8 @@ const notificationStatus = document.getElementById('notification-status');
 let audioContext;
 let notificationCursor;
 let activeView = 'dashboard';
-const pages = { quotes: 1, messages: 1 };
-const viewTitles = { dashboard: 'Dashboard', quotes: 'Quote Requests', messages: 'Support / Messages' };
+const pages = { quotes: 1, messages: 1, reviews: 1 };
+const viewTitles = { dashboard: 'Dashboard', quotes: 'Quote Requests', messages: 'Support / Messages', reviews: 'Reviews' };
 
 async function api(url, options = {}) {
   const response = await fetch(url, {
@@ -157,6 +157,81 @@ function renderRecords(container, records, type) {
   records.forEach((record) => container.append(createRecordCard(record, record._recordType || type)));
 }
 
+function createReviewCard(record) {
+  const card = document.createElement('article');
+  card.className = 'record-card';
+  const stars = '★'.repeat(Math.floor(record.rating)) + (record.rating % 1 !== 0 ? '½' : '');
+  const heading = document.createElement('div');
+  heading.className = 'record-heading';
+  const name = document.createElement('h3');
+  name.textContent = record.name || 'Customer';
+  const location = document.createElement('span');
+  location.className = 'record-email';
+  location.textContent = record.location || 'Not provided';
+  const badge = document.createElement('span');
+  badge.className = `record-badge ${record.display ? 'published' : 'quote'}`;
+  badge.textContent = record.display ? 'Displayed on site' : 'Hidden';
+  heading.append(name, location, badge);
+  card.append(heading);
+
+  const starsEl = document.createElement('div');
+  starsEl.className = 'record-fields';
+  const starsLabel = document.createElement('div');
+  starsLabel.className = 'record-field';
+  const sName = document.createElement('span');
+  sName.className = 'field-label';
+  sName.textContent = 'Rating';
+  const sVal = document.createElement('span');
+  sVal.className = 'field-value';
+  sVal.textContent = stars + ` (${record.rating})`;
+  starsLabel.append(sName, sVal);
+  starsEl.append(starsLabel);
+
+  const textLabel = document.createElement('div');
+  textLabel.className = 'record-field';
+  const tName = document.createElement('span');
+  tName.className = 'field-label';
+  tName.textContent = 'Review';
+  const tVal = document.createElement('span');
+  tVal.className = 'field-value';
+  tVal.textContent = record.text;
+  textLabel.append(tName, tVal);
+  starsEl.append(textLabel);
+  card.append(starsEl);
+
+  const actions = document.createElement('div');
+  actions.className = 'record-actions';
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = `button ${record.display ? 'button-outline' : 'button-gold'}`;
+  toggle.textContent = record.display ? 'Hide from site' : 'Show on site';
+  toggle.dataset.id = record._id;
+  toggle.addEventListener('click', () => void toggleReviewDisplay(record._id, !record.display, toggle));
+  const received = document.createElement('span');
+  received.className = 'field-value muted-small';
+  received.textContent = 'Received ' + formatDate(record.createdAt);
+  actions.append(toggle, received);
+  card.append(actions);
+  return card;
+}
+
+async function toggleReviewDisplay(id, targetDisplay, button) {
+  try {
+    await api(`/api/admin/reviews/${id}/toggle`, { method: 'POST' });
+    button.textContent = targetDisplay ? 'Hide from site' : 'Show on site';
+    button.className = targetDisplay ? 'button button-outline' : 'button button-gold';
+    showNotice('Review visibility updated.');
+  } catch (error) {
+    showError(error.message);
+  }
+}
+
+function showNotice(message) {
+  appNotice.textContent = message;
+  appNotice.hidden = false;
+  setTimeout(() => { appNotice.hidden = true; }, 2500);
+}
+
 async function loadSummary() {
   const data = await api('/api/admin/summary');
   document.getElementById('quote-count').textContent = data.quotes;
@@ -177,6 +252,21 @@ async function loadRecords(type) {
   document.getElementById(`${type}-next`).disabled = data.page >= data.pages;
 }
 
+async function loadReviews() {
+  const data = await api('/api/admin/reviews');
+  const container = document.getElementById('reviews-list');
+  container.replaceChildren();
+  if (!data.items.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-state';
+    empty.textContent = 'No reviews yet.';
+    container.append(empty);
+    return;
+  }
+  document.getElementById('reviews-total').textContent = `${data.items.length} total`;
+  data.items.forEach((record) => container.append(createReviewCard(record)));
+}
+
 async function loadView(view) {
   activeView = view;
   clearError();
@@ -188,6 +278,7 @@ async function loadView(view) {
   try {
     if (view === 'dashboard') await loadSummary();
     if (view === 'quotes' || view === 'messages') await loadRecords(view);
+    if (view === 'reviews') await loadReviews();
   } catch (error) {
     showError(error.message);
     if (error.message.includes('sign in')) signOut();

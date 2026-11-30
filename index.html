@@ -269,6 +269,16 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
 .marquee__track{display:flex;gap:24px;width:max-content;animation:marquee 45s linear infinite;padding:10px 0}
 .marquee:hover .marquee__track,.marquee:focus .marquee__track{animation-play-state:paused}
 @keyframes marquee{to{transform:translateX(calc(-50% - 12px))}}
+
+@keyframes marquee-ltr{from{transform:translateX(-50%);}to{transform:translateX(0);}}
+
+/* ---------- Small review boxes in marquee ---------- */
+.review{display:flex;flex-direction:column;gap:8px;flex:none;width:min(260px,90vw);padding:16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,#18181b,#111113);box-shadow:0 10px 30px #0006}
+.review .stars{color:var(--gold);font-size:17px;letter-spacing:2px;font-weight:800;line-height:1}
+.review p{font-size:13px;line-height:1.5;color:#e2e0d9;margin:0;font-style:italic}
+.review footer{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px}
+.review strong{font-size:14px;color:#f4c66d}
+.review small{font-size:11px;color:var(--muted)}
 .review{width:min(420px,82vw);min-height:270px;padding:34px;border-radius:22px;background:linear-gradient(160deg,#18181b,#111113);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:24px}
 .review .q{font-family:Georgia,serif;font-size:80px;line-height:.5;height:34px;color:var(--gold);opacity:.8}
 .review blockquote{font-size:19px;font-weight:600;font-style:italic;color:#f1ece2}
@@ -482,6 +492,68 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
   .hero__dots{bottom:calc(10px + env(safe-area-inset-bottom))}
 }
 
+/* ---------- Reviews grid ---------- */
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;padding:28px 0;max-width:1000px;margin:0 auto}
+.review-card{background:linear-gradient(160deg,#18181b,#111113);border:1px solid var(--line);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.review-card .stars{color:var(--gold);font-size:20px;letter-spacing:2px;font-weight:800}
+.review-card p{font-size:15px;line-height:1.6;color:#f1ece2;font-style:italic;margin:0}
+.review-card footer{display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto}
+.review-card strong{font-size:15px}
+.review-card small{font-size:12px;color:var(--muted)}
+
+/* ---------- Add review popup ---------- */
+.popup-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .25s}
+.popup-overlay[hidden]{display:none}
+.popup-overlay:not([hidden]){opacity:1;pointer-events:auto}
+.popup-card{background:#0e1110;border:1px solid var(--line);border-radius:24px;padding:30px;width:min(440px,92vw);max-height:85vh;overflow-y:auto;position:relative;transform:translateY(12px);transition:transform .25s}
+.popup-overlay:not([hidden]) .popup-card{transform:translateY(0)}
+.popup-close{position:absolute;top:14px;right:16px;background:none;border:none;font-size:26px;color:var(--muted);cursor:pointer;line-height:1}
+.popup-close:hover{color:#fff}
+.popup-card h2{margin:0 0 6px;font-size:22px}
+.popup-card .muted{margin:0 0 20px}
+.form-label{display:block;font-size:13px;font-weight:700;margin:16px 0 6px;color:#f1ece2}
+.popup-card input, .popup-card textarea{width:100%;background:#0a0c0b;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#f1ece2;font:inherit;box-sizing:border-box}
+.popup-card input::placeholder, .popup-card textarea::placeholder{color:var(--muted)}
+.popup-card textarea{resize:vertical;min-height:90px}
+.star-rating{display:flex;gap:10px}
+.star-rating button{flex:1;background:#0a0c0b;border:1px solid var(--line);border-radius:10px;color:#f1ece2;font-weight:800;font-size:15px;padding:10px;cursor:pointer}
+.star-rating button[data-selected="true"], .star-rating button.selected{background:var(--gold);color:#0b0b0b;border-color:var(--gold)}
+.form-error{color:#e86262;font-size:13px;margin-top:8px}
+@media (max-width: 640px){.popup-card{padding:22px;width:92vw}}
+
+/* ---------- Cookie consent banner ---------- */
+.cookie-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .35s}
+.cookie-overlay:not([hidden]){opacity:1;pointer-events:auto}
+.cookie-card{background:#0e1110;border:1px solid var(--line);border-radius:20px;padding:30px;width:min(430px,90vw);max-height:88vh;overflow-y:auto;position:relative}
+.cookie-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.cookie-brand{color:#d89a18;font-weight:800;letter-spacing:.1em;font-size:15px}
+.cookie-close{position:absolute;top:14px;right:16px;background:none;border:none;font-size:28px;color:var(--muted);cursor:pointer;line-height:1}
+.cookie-close:hover{color:#fff}
+.cookie-card h2{margin:0 0 10px;font-size:20px}
+.cookie-desc{margin:0 0 12px;font-size:14px;color:#e2e0d9;line-height:1.5}
+.cookie-links{margin:0 0 18px;font-size:13px;color:#d89a18}
+.cookie-links a{color:#d89a18;text-decoration:underline}
+.cookie-actions{display:flex;flex-direction:column;gap:10px}
+.cookie-actions .btn{width:100%}
+
+/* Settings panel */
+.cookie-panel{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:101;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .35s}
+.cookie-panel:not([hidden]){opacity:1;pointer-events:auto}
+.cookie-panel .cookie-card{width:min(400px,92vw);max-height:82vh}
+.cookie-back{background:none;border:none;color:#d89a18;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;cursor:pointer;padding:0;margin-bottom:16px}
+.cookie-category{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#0a0c0b}
+.cat-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cat-row strong{display:block;font-size:14px;color:#f3efe8}
+.cat-row p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.toggle-switch{position:relative;width:44px;height:24px;flex:none}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#333a34;border-radius:24px;border:1px solid #555;cursor:pointer;transition:.2s}
+.toggle-switch input:checked+.toggle-slider{background:#d89a18;border-color:#d89a18}
+.toggle-slider:after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.2s}
+.toggle-switch input:checked+.toggle-slider:after{transform:translateX(20px)}
+.cookie-panel-actions .btn{width:100%}
+@media (max-width: 640px){.cookie-card,.cookie-panel .cookie-card{width:92vw;padding:22px}}
+
 </style>
 </head>
 <body>
@@ -657,22 +729,22 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
       <p class="lead" data-reveal>Choose full-load, part-load, express and regional options for UK consignments.</p>
     </div>
     <div class="cards">
-      <a href="services.html" class="card tilt" data-reveal style="--img:url(/img/hero.jpg)">
+      <a href="services.html" class="card tilt" data-reveal style="--img:url(/orange_truck.png)">
         <div class="card__img"></div>
         <div class="card__icon"><svg class="ic"><use href="#i-truck"/></svg></div>
         <div class="card__body"><span class="card__n">01</span><h3>Full Truckload (FTL)</h3><p>Dedicated trucks for large shipments with direct delivery and no stops.</p><span class="more">Learn More <svg class="ic"><use href="#i-arrow"/></svg></span></div>
       </a>
-      <a href="services.html" class="card tilt" data-reveal style="--img:url(/img/city.jpg)">
+      <a href="services.html" class="card tilt" data-reveal style="--img:url(/contact_hero_truck.webp)">
         <div class="card__img"></div>
         <div class="card__icon"><svg class="ic"><use href="#i-package"/></svg></div>
         <div class="card__body"><span class="card__n">02</span><h3>Part Truckload (PTL)</h3><p>Cost-effective solution for smaller shipments that don't require a full truck.</p><span class="more">Learn More <svg class="ic"><use href="#i-arrow"/></svg></span></div>
       </a>
-      <a href="services.html" class="card tilt" data-reveal style="--img:url(/img/tunnel.jpg)">
+      <a href="services.html" class="card tilt" data-reveal style="--img:url(/about_hero.png)">
         <div class="card__img"></div>
         <div class="card__icon"><svg class="ic"><use href="#i-clock"/></svg></div>
         <div class="card__body"><span class="card__n">03</span><h3>Express Delivery</h3><p>Time-critical deliveries with fast transit and priority handling.</p><span class="more">Learn More <svg class="ic"><use href="#i-arrow"/></svg></span></div>
       </a>
-      <a href="services.html" class="card tilt" data-reveal style="--img:url(/img/road.jpg)">
+      <a href="services.html" class="card tilt" data-reveal style="--img:url(/service_hero_truck.png)">
         <div class="card__img"></div>
         <div class="card__icon"><svg class="ic"><use href="#i-pin"/></svg></div>
         <div class="card__body"><span class="card__n">04</span><h3>Regional Transport</h3><p>Reliable and frequent transport across all major UK regions.</p><span class="more">Learn More <svg class="ic"><use href="#i-arrow"/></svg></span></div>
@@ -698,7 +770,7 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
         <div class="journey__head">
           <p class="eyebrow">How We Work</p>
           <h2 class="display">Simple <span class="gold">4-Step</span> Process</h2>
-          <p class="muted">Four clear stages, from booking through final handover.</p>
+          <p class="muted">Scroll through this section to watch the footage change with each stage.</p>
         </div>
         <ol class="steps" id="steps">
           <li class="step is-active"><span class="step__n">1</span><div class="step__icon"><svg class="ic ic--lg"><use href="#i-clipboard"/></svg></div><h3>Book Shipment</h3><p>Share details, cargo type, and preferred pickup window.</p></li>
@@ -728,22 +800,46 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
   </div>
 </section>
 
-<!-- Testimonials (existing reviews, unchanged) -->
 <section class="reviews section" id="reviews">
   <div class="wrap section-head">
-    <p class="eyebrow" data-reveal>Our Clients Say</p>
-    <h2 class="display" data-reveal>What Our Clients Say</h2>
-    <p class="lead" data-reveal>Real feedback from businesses who trust us with their cargo.</p>
+    <p class="eyebrow" data-reveal>Customer Feedback</p>
+    <h2 class="display" data-reveal>What Our Customers Say</h2>
+    <p class="lead" data-reveal>Have you used SinghRJ Transport? We would love to hear how your delivery went.</p>
   </div>
-  <div class="marquee" tabindex="0" aria-label="Client reviews">
-    <div class="marquee__track">
-      <figure class="review"><div class="q">&ldquo;</div><blockquote>"It's a bit dated"</blockquote><figcaption><span class="av">MB</span><div><b>martyn broughton</b><small>Local Guide • 292 reviews • 94 photos</small><small>3 years ago</small></div></figcaption></figure>
-      <figure class="review"><div class="q">&ldquo;</div><blockquote>"Fast and Nice."</blockquote><figcaption><span class="av">CH</span><div><b>Costin Hemes</b><small>Local Guide • 12 reviews • 21 photos</small><small>5 years ago</small></div></figcaption></figure>
-      <figure class="review"><div class="q">&ldquo;</div><blockquote>"Easy to deal with"</blockquote><figcaption><span class="av">DL</span><div><b>dennis lownds</b><small>Local Guide • 153 reviews • 121 photos</small><small>years ago</small></div></figcaption></figure>
-      <figure class="review"><div class="q">&ldquo;</div><blockquote>"Excellent and reliable transport company in the UK."</blockquote><figcaption><span class="av">AM</span><div><b>Ana Machado</b><small>Local Guide • 56 reviews • 19 photos</small><small>6 years ago</small></div></figcaption></figure>
-    </div>
+  <div class="wrap center">
+    <button class="btn btn--ghost" id="open-review-popup">Add Review <svg class="ic"><use href="#i-arrow"/></svg></button>
+  </div>
+  <div class="marquee" aria-label="Customer reviews" role="region">
+    <div class="marquee__track" id="reviews-track"></div>
   </div>
 </section>
+
+<!-- Add Review Popup -->
+<div id="review-popup" class="popup-overlay" hidden aria-modal="true" role="dialog" aria-label="Add your review">
+  <div class="popup-card">
+    <button class="popup-close" id="close-review-popup" aria-label="Close">×</button>
+    <h2>Add Your Review</h2>
+    <p class="muted">Share your experience with SinghRJ Transport.</p>
+    <form id="review-form">
+      <label class="form-label">Name</label>
+      <input name="name" type="text" required placeholder="Your name" maxlength="120">
+      <label class="form-label">Location</label>
+      <input name="location" type="text" placeholder="City, UK" maxlength="120">
+      <label class="form-label">Rating</label>
+      <div class="star-rating" id="star-rating" role="radiogroup" aria-label="Select a rating">
+        <button type="button" value="3.5" aria-label="3.5 stars">3.5 ★</button>
+        <button type="button" value="4" aria-label="4 stars">4 ★</button>
+        <button type="button" value="5" aria-label="5 stars">5 ★</button>
+      </div>
+      <input name="rating" type="hidden" value="">
+      <p id="rating-error" class="form-error" role="alert" hidden>Please select a rating.</p>
+      <label class="form-label">Your review</label>
+      <textarea name="text" required placeholder="Tell us about your delivery..." maxlength="2000" rows="4"></textarea>
+      <p id="review-error" class="form-error" role="alert" hidden></p>
+      <button class="btn btn--gold" type="submit">Submit Review</button>
+    </form>
+  </div>
+</div>
 
 <!-- ============ 6. CTA ============ -->
 <section class="cta section" id="contact">
@@ -783,7 +879,7 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
   </div>
   <div class="wrap footer__bar">
     <p>Copyright © 2026 SinghRJ Transport. All rights reserved.</p>
-    <div><a href="#">Privacy Policy</a><a href="#">Terms</a><span>Designed by SinghRJ</span></div>
+    <div><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms and Conditions</a><span>Designed by SinghRJ</span></div>
   </div>
 </footer>
 
@@ -976,11 +1072,15 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
     };
   } else if (jv) { jv.style.display = 'none'; }
 
-  /* ---------- Marquee: duplicate for seamless loop ---------- */
-  const mt = $('.marquee__track');
-  if (mt && !reduce) {
-    $$(':scope > .review', mt).forEach(n => { const c = n.cloneNode(true); c.setAttribute('aria-hidden', 'true'); mt.appendChild(c); });
-    // keep 4 originals + 4 clones: loop distance = half
+  /* ---------- Marquee: duplicate for seamless left-to-right loop ---------- */
+  function setupMarquee() {
+    const mt = $('.marquee__track');
+    if (!mt || reduce) return;
+    const originals = $$(':scope > .review', mt);
+    if (!originals.length) return;
+    // Duplicate once so the track is 2x wide for seamless looping.
+    originals.forEach((n) => { const c = n.cloneNode(true); c.setAttribute('aria-hidden', 'true'); mt.appendChild(c); });
+    mt.style.animation = 'marquee-ltr 40s linear infinite';
   }
 
   /* ---------- Hero mouse parallax (desktop only) ---------- */
@@ -991,8 +1091,237 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
       copy.style.transform = `translate3d(${x * -8}px,${y * -6}px,0)`;
     });
   }
+
+  /* ---------- Add review popup ---------- */
+  const openReviewBtn = $('#open-review-popup');
+  const popup = $('#review-popup');
+  const closeReviewBtn = $('#close-review-popup');
+  const reviewForm = $('#review-form');
+  const reviewError = $('#review-error');
+  const ratingInput = $('input[name="rating"]', reviewForm);
+  const ratingError = $('#rating-error');
+  const starButtons = $$('#star-rating button');
+  let selectedRating = '';
+
+  const openPopup = () => { popup.hidden = false; };
+  const closePopup = () => { popup.hidden = true; reviewForm.reset(); ratingInput.value = ''; ratingError.hidden = true; reviewError.hidden = true; starButtons.forEach(b => b.removeAttribute('data-selected')); selectedRating = ''; };
+
+  openReviewBtn?.addEventListener('click', openPopup);
+  closeReviewBtn?.addEventListener('click', closePopup);
+  popup?.addEventListener('click', (e) => { if (e.target === popup) closePopup(); });
+
+  starButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedRating = btn.value;
+      ratingInput.value = selectedRating;
+      ratingError.hidden = true;
+      starButtons.forEach(b => b.removeAttribute('data-selected'));
+      btn.setAttribute('data-selected', 'true');
+    });
+  });
+
+  async function loadPublicReviews() {
+    const track = $('#reviews-track');
+    if (!track) return;
+    try {
+      const { items } = await fetch('/api/reviews/public').then(r => r.ok ? r.json() : { items: [] });
+      track.replaceChildren();
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'review';
+        empty.innerHTML = `<div class="stars">★</div><p>No reviews yet. Be the first to share your experience.</p><footer><strong></strong><small></small></footer>`;
+        track.append(empty);
+        return;
+      }
+      items.forEach((r) => {
+        const box = document.createElement('div');
+        box.className = 'review';
+        const stars = '★'.repeat(Math.floor(r.rating)) + (r.rating % 1 !== 0 ? '½' : '');
+        box.innerHTML = `
+          <div class="stars" aria-label="${r.rating} out of 5 stars">${stars}</div>
+          <p>${escapeHtml(r.text)}</p>
+          <footer>
+            <strong>${escapeHtml(r.name)}</strong>
+            <small>${r.location ? r.location + ' · ' : ''}${new Date(r.createdAt).toLocaleDateString()}</small>
+          </footer>
+        `;
+        track.append(box);
+      });
+      setupMarquee();
+    } catch (error) {
+      console.error('Failed to load reviews', error);
+    }
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  reviewForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    reviewError.hidden = true;
+    if (!selectedRating) { ratingError.hidden = false; return; }
+    const submit = reviewForm.querySelector('button[type="submit"]');
+    const origText = submit.textContent;
+    submit.disabled = true;
+    submit.textContent = 'Submitting…';
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: reviewForm.name.value.trim(), location: reviewForm.location.value.trim(), rating: selectedRating, text: reviewForm.text.value.trim() }),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (res.ok) {
+        reviewForm.reset();
+        ratingInput.value = '';
+        starButtons.forEach(b => b.removeAttribute('data-selected'));
+        selectedRating = '';
+        closePopup();
+        loadPublicReviews();
+      } else {
+        reviewError.textContent = result.error || 'Could not submit review.';
+        reviewError.hidden = false;
+      }
+    } catch (error) {
+      reviewError.textContent = 'Could not connect to the server.';
+      reviewError.hidden = false;
+    } finally {
+      submit.disabled = false;
+      submit.textContent = origText;
+    }
+  });
+
+  /* ---------- Cookie consent ---------- */
+  (function(){
+    const banner = $('#cookie-banner');
+    const panel = $('#cookie-settings-panel');
+    const acceptAll = $('#cookie-accept-all');
+    const rejectAll = $('#cookie-reject-all');
+    const settingsBtn = $('#cookie-settings');
+    const backBtn = $('#cookie-back');
+    const saveExit = $('#cookie-save-exit');
+    const closeBtn = $('#cookie-close');
+    const COOKIE_NAME = 'srk_cookie_consent';
+    const defaults = { essential: true, preferences: false, analytics: false, marketing: false };
+    function getConsent(){
+      try{
+        const m = document.cookie.match('(?:^|; )'+COOKIE_NAME+'=([^;]*)');
+        return m ? JSON.parse(decodeURIComponent(m[1])) : null;
+      }catch(e){ return null; }
+    }
+    function setConsent(obj, days=365){
+      const d = new Date(); d.setTime(d.getTime()+days*24*60*60*1000);
+      document.cookie = COOKIE_NAME+'='+encodeURIComponent(JSON.stringify(obj))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
+    }
+    function showBanner(){ banner.hidden = false; panel.hidden = true; }
+    function hideAll(){ banner.hidden = true; panel.hidden = true; }
+    if(!getConsent()) showBanner();
+    acceptAll?.addEventListener('click',()=>{ setConsent({...defaults, preferences:true, analytics:true, marketing:true}); hideAll(); });
+    rejectAll?.addEventListener('click',()=>{ setConsent({...defaults}); hideAll(); });
+    settingsBtn?.addEventListener('click',()=>{ banner.hidden = true; panel.hidden = false; });
+    backBtn?.addEventListener('click',()=>{ panel.hidden = true; banner.hidden = false; });
+    closeBtn?.addEventListener('click',()=>{ hideAll(); });
+    saveExit?.addEventListener('click',()=>{
+      setConsent({
+        essential: true,
+        preferences: $('#pref-cookies').checked,
+        analytics: $('#analytics-cookies').checked,
+        marketing: $('#marketing-cookies').checked
+      });
+      hideAll();
+    });
+    const consent = getConsent();
+    if(consent){
+      $('#pref-cookies').checked = !!consent.preferences;
+      $('#analytics-cookies').checked = !!consent.analytics;
+      $('#marketing-cookies').checked = !!consent.marketing;
+    }
+  })();
+
+  loadPublicReviews();
 })();
 
 </script>
+
+<!-- Cookie Consent Banner -->
+<div id="cookie-banner" class="cookie-overlay" hidden role="dialog" aria-modal="true" aria-label="Cookie settings">
+  <div class="cookie-card">
+    <div class="cookie-header">
+      <div class="cookie-brand">SINGHRJ TRANSPORT</div>
+      <button class="cookie-close" id="cookie-close" aria-label="Close">×</button>
+    </div>
+    <h2>Your privacy matters</h2>
+    <p class="cookie-desc">We use cookies to improve your experience, understand website traffic and keep our website working properly.</p>
+    <p class="cookie-links"><a href="privacy-policy.html">Cookie Policy</a> and <a href="terms.html">Privacy Policy</a></p>
+    <div class="cookie-actions">
+      <button class="btn btn--gold" id="cookie-accept-all">Accept All Cookies</button>
+      <button class="btn btn--ghost" id="cookie-reject-all">Reject All</button>
+      <button class="btn btn--outline" id="cookie-settings">Cookie Settings</button>
+    </div>
+  </div>
+</div>
+
+<div id="cookie-settings-panel" class="cookie-panel" hidden aria-modal="true" role="dialog" aria-label="Cookie categories">
+  <div class="cookie-card">
+    <button class="cookie-back" id="cookie-back" aria-label="Back">← Back</button>
+    <h2>Cookie Settings</h2>
+    <p class="cookie-desc">Choose which cookie categories you allow.</p>
+    <div class="cookie-category">
+      <div class="cat-row">
+        <div>
+          <strong>Essential</strong>
+          <p>Security and basic functionality. Always on.</p>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" disabled checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    <div class="cookie-category">
+      <div class="cat-row">
+        <div>
+          <strong>Preferences</strong>
+          <p>Remember your settings and choices.</p>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="pref-cookies">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    <div class="cookie-category">
+      <div class="cat-row">
+        <div>
+          <strong>Analytics</strong>
+          <p>Visitor statistics to improve the site.</p>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="analytics-cookies">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    <div class="cookie-category">
+      <div class="cat-row">
+        <div>
+          <strong>Marketing</strong>
+          <p>Advertising and tracking.</p>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="marketing-cookies">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    <div class="cookie-panel-actions">
+      <button class="btn btn--ghost" id="cookie-save-exit">Save &amp; Exit</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>

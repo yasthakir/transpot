@@ -30,6 +30,7 @@
         <button class="nav-link active" type="button" data-view="dashboard">Dashboard</button>
         <button class="nav-link" type="button" data-view="quotes">Quote Requests</button>
         <button class="nav-link" type="button" data-view="messages">Support / Messages</button>
+        <button class="nav-link" type="button" data-view="reviews">Reviews</button>
       </nav>
       <div class="sidebar-bottom">
         <span class="live-dot"></span><span>Live inbox alerts</span>
@@ -90,6 +91,14 @@
         </div>
         <div id="messages-list" class="record-list"></div>
         <div class="pagination"><button class="button button-outline" id="messages-prev" type="button">Previous</button><span id="messages-page"></span><button class="button button-outline" id="messages-next" type="button">Next</button></div>
+      </section>
+
+      <section id="reviews-view" class="view-panel" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">CUSTOMER REVIEWS</p><h2>Reviews</h2></div>
+          <span id="reviews-total" class="muted"></span>
+        </div>
+        <div id="reviews-list" class="record-list"></div>
       </section>
     </main>
   </div>
