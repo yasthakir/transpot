@@ -141,7 +141,17 @@ function createRecordCard(record, type) {
     addField(fields, humanize(key), value);
   });
   addField(fields, 'Received', formatDate(record.createdAt));
-  card.append(fields);
+
+  const actions = document.createElement('div');
+  actions.className = 'record-actions';
+  const del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'button button-outline';
+  del.textContent = 'Delete';
+  del.dataset.id = record._id;
+  del.addEventListener('click', () => void deleteRecord(record._recordType || type, record._id, del));
+  actions.append(del);
+  card.append(actions);
   return card;
 }
 
@@ -201,16 +211,22 @@ function createReviewCard(record) {
 
   const actions = document.createElement('div');
   actions.className = 'record-actions';
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.className = `button ${record.display ? 'button-outline' : 'button-gold'}`;
-  toggle.textContent = record.display ? 'Hide from site' : 'Show on site';
-  toggle.dataset.id = record._id;
-  toggle.addEventListener('click', () => void toggleReviewDisplay(record._id, !record.display, toggle));
-  const received = document.createElement('span');
-  received.className = 'field-value muted-small';
-  received.textContent = 'Received ' + formatDate(record.createdAt);
-  actions.append(toggle, received);
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = `button ${record.display ? 'button-outline' : 'button-gold'}`;
+    toggle.textContent = record.display ? 'Hide from site' : 'Show on site';
+    toggle.dataset.id = record._id;
+    toggle.addEventListener('click', () => void toggleReviewDisplay(record._id, !record.display, toggle));
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'button button-outline';
+    del.textContent = 'Delete';
+    del.dataset.id = record._id;
+    del.addEventListener('click', () => void deleteReview(record._id, del));
+    const received = document.createElement('span');
+    received.className = 'field-value muted-small';
+    received.textContent = 'Received ' + formatDate(record.createdAt);
+    actions.append(toggle, del, received);
   card.append(actions);
   return card;
 }
@@ -221,6 +237,28 @@ async function toggleReviewDisplay(id, targetDisplay, button) {
     button.textContent = targetDisplay ? 'Hide from site' : 'Show on site';
     button.className = targetDisplay ? 'button button-outline' : 'button button-gold';
     showNotice('Review visibility updated.');
+  } catch (error) {
+    showError(error.message);
+  }
+}
+
+async function deleteReview(id, button) {
+  if (!confirm('Delete this review?')) return;
+  try {
+    await api(`/api/admin/reviews/${id}`, { method: 'DELETE' });
+    button.closest('.record-card').remove();
+    showNotice('Review deleted.');
+  } catch (error) {
+    showError(error.message);
+  }
+}
+
+async function deleteRecord(type, id, button) {
+  if (!confirm('Delete this record?')) return;
+  try {
+    await api(`/api/admin/${type}/${id}`, { method: 'DELETE' });
+    button.closest('.record-card').remove();
+    showNotice('Record deleted.');
   } catch (error) {
     showError(error.message);
   }
@@ -296,9 +334,13 @@ async function pollNotifications() {
       const label = item.type === 'quote' ? 'New quote request' : 'New support message';
       appNotice.textContent = `${label} from ${item.name || 'a customer'}`;
       appNotice.hidden = false;
-      if ('Notification' in window && Notification.permission === 'granted') {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
         new Notification(label, { body: `From ${item.name || 'a customer'}` });
+      } catch (error) {
+        console.error('Notification failed:', error.message);
       }
+    }
     });
     if (activeView === 'dashboard') await loadSummary();
     if (activeView === 'quotes' && data.items.some((item) => item.type === 'quote')) await loadRecords('quotes');
