@@ -19,9 +19,10 @@ body.page-theme .legal-brand {
 }
 
 body.page-theme .legal-brand img {
-  width: 120px;
-  height: 48px;
-  object-fit: contain;
+  width: 140px;
+  height: 54px;
+  object-fit: cover;
+  object-position: center;
 }
 
 body.page-theme .legal-links {
@@ -182,6 +183,11 @@ body.page-theme .legal-footer a:hover {
 
   body.page-theme .legal-links {
     flex-wrap: wrap;
+  }
+
+  body.page-theme .legal-brand img {
+    width: 120px;
+    height: 48px;
   }
 
   body.page-theme .legal-content {

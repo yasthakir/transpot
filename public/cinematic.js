@@ -199,7 +199,7 @@
     const originals = $$(':scope > .review', mt);
     if (!originals.length) return;
     originals.forEach(n => { const clone = n.cloneNode(true); clone.setAttribute('aria-hidden', 'true'); mt.appendChild(clone); });
-    mt.style.animation = 'marquee-ltr 40s linear infinite';
+    mt.style.animation = 'marquee-ltr 70s linear infinite';
   }
 
   /* ---------- Hero mouse parallax (desktop only) ---------- */
