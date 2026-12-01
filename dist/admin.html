@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090b0a">
   <title>Admin — SinghRJ Transport</title>
-  <script type="module" crossorigin src="/assets/admin-BHWaHBMg.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/admin-CKnYB0CM.css">
+  <script type="module" crossorigin src="/assets/admin-Dh4OWtK_.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/admin-E4-mmTAJ.css">
 </head>
 <body class="admin-body">
   <main id="login-view" class="login-wrap">
@@ -26,16 +26,22 @@
 
   <div id="app-view" class="admin-shell" hidden>
     <aside class="sidebar">
-      <a class="brand" href="/" aria-label="SinghRJ Transport home"><img src="/srjlogo.png" alt="SinghRJ Transport" width="200" height="72"></a>
-      <p class="eyebrow">WORKSPACE</p>
-      <nav class="side-nav" aria-label="Admin pages">
-        <button class="nav-link active" type="button" data-view="dashboard">Dashboard</button>
-        <button class="nav-link" type="button" data-view="quotes">Quote Requests</button>
-        <button class="nav-link" type="button" data-view="messages">Support / Messages</button>
-      </nav>
-      <div class="sidebar-bottom">
-        <span class="live-dot"></span><span>Live inbox alerts</span>
-        <button id="logout-button" class="button button-outline" type="button">Sign out</button>
+      <div class="sidebar-header">
+        <a class="brand" href="/" aria-label="SinghRJ Transport home"><img src="/srjlogo.png" alt="SinghRJ Transport" width="200" height="72"></a>
+        <button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Open admin navigation"><span></span><span></span><span></span></button>
+      </div>
+      <div id="sidebar-menu" class="sidebar-menu">
+        <p class="eyebrow">WORKSPACE</p>
+        <nav class="side-nav" aria-label="Admin pages">
+          <button class="nav-link active" type="button" data-view="dashboard">Dashboard</button>
+          <button class="nav-link" type="button" data-view="quotes">Quote Requests</button>
+          <button class="nav-link" type="button" data-view="messages">Support / Messages</button>
+          <button class="nav-link" type="button" data-view="reviews">Reviews</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <span class="live-dot"></span><span>Live inbox alerts</span>
+          <button id="logout-button" class="button button-outline" type="button">Sign out</button>
+        </div>
       </div>
     </aside>
 
@@ -92,6 +98,39 @@
         </div>
         <div id="messages-list" class="record-list"></div>
         <div class="pagination"><button class="button button-outline" id="messages-prev" type="button">Previous</button><span id="messages-page"></span><button class="button button-outline" id="messages-next" type="button">Next</button></div>
+      </section>
+
+      <section id="reviews-view" class="view-panel" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">CUSTOMER REVIEWS</p><h2>Reviews</h2></div>
+          <span id="reviews-total" class="muted"></span>
+        </div>
+        <form id="review-create-form" class="review-create-card">
+          <div class="review-create-heading">
+            <div><p class="eyebrow">NEW REVIEW</p><h3>Add a review</h3></div>
+            <p class="muted-small">New reviews are hidden from the website until you choose “Show on site”.</p>
+          </div>
+          <div class="review-create-fields">
+            <label>Name<input name="name" type="text" required maxlength="120" placeholder="Customer name"></label>
+            <label>Location<input name="location" type="text" maxlength="120" placeholder="City, UK"></label>
+            <div class="review-create-rating">
+              <span id="admin-review-rating-label">Rating</span>
+              <div id="admin-review-rating" role="radiogroup" aria-labelledby="admin-review-rating-label">
+                <button type="button" role="radio" value="1" aria-label="1 star" aria-checked="false" tabindex="0">★</button>
+                <button type="button" role="radio" value="2" aria-label="2 stars" aria-checked="false" tabindex="-1">★</button>
+                <button type="button" role="radio" value="3" aria-label="3 stars" aria-checked="false" tabindex="-1">★</button>
+                <button type="button" role="radio" value="4" aria-label="4 stars" aria-checked="false" tabindex="-1">★</button>
+                <button type="button" role="radio" value="5" aria-label="5 stars" aria-checked="false" tabindex="-1">★</button>
+              </div>
+              <span id="admin-rating-value" aria-live="polite">Choose a rating</span>
+              <input name="rating" type="hidden" value="">
+            </div>
+            <label>Short heading (optional)<input name="highlight" type="text" maxlength="100" placeholder="e.g. Great communication"></label>
+            <label class="review-create-text">Review<textarea name="text" required maxlength="2000" rows="4" placeholder="Customer's review"></textarea></label>
+          </div>
+          <div class="review-create-actions"><p id="review-create-error" class="form-error" role="alert" hidden></p><button class="button button-gold" type="submit">Save review</button></div>
+        </form>
+        <div id="reviews-list" class="record-list"></div>
       </section>
     </main>
   </div>

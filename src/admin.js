@@ -207,60 +207,78 @@ function createReviewCard(record) {
   tVal.textContent = record.text;
   textLabel.append(tName, tVal);
   starsEl.append(textLabel);
+  addField(starsEl, 'Short heading', record.highlight);
   card.append(starsEl);
 
   const actions = document.createElement('div');
   actions.className = 'record-actions';
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = `button ${record.display ? 'button-outline' : 'button-gold'}`;
-    toggle.textContent = record.display ? 'Hide from site' : 'Show on site';
-    toggle.dataset.id = record._id;
-    toggle.addEventListener('click', () => void toggleReviewDisplay(record._id, !record.display, toggle));
-    const del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'button button-outline';
-    del.textContent = 'Delete';
-    del.dataset.id = record._id;
-    del.addEventListener('click', () => void deleteReview(record._id, del));
-    const received = document.createElement('span');
-    received.className = 'field-value muted-small';
-    received.textContent = 'Received ' + formatDate(record.createdAt);
-    actions.append(toggle, del, received);
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = `button ${record.display ? 'button-outline' : 'button-gold'}`;
+  toggle.textContent = record.display ? 'Hide from site' : 'Show on site';
+  toggle.dataset.id = record._id;
+  toggle.addEventListener('click', () => void toggleReviewDisplay(record._id, !record.display, toggle));
+  const del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'button button-outline';
+  del.textContent = 'Delete';
+  del.dataset.id = record._id;
+  del.addEventListener('click', () => void deleteReview(record._id, del));
+  const received = document.createElement('span');
+  received.className = 'field-value muted-small';
+  received.textContent = 'Received ' + formatDate(record.createdAt);
+  actions.append(toggle, del, received);
   card.append(actions);
   return card;
 }
 
 async function toggleReviewDisplay(id, targetDisplay, button) {
+  button.disabled = true;
   try {
-    await api(`/api/admin/reviews/${id}/toggle`, { method: 'POST' });
-    button.textContent = targetDisplay ? 'Hide from site' : 'Show on site';
-    button.className = targetDisplay ? 'button button-outline' : 'button button-gold';
+    await api(`/api/admin/reviews/${id}/toggle`, {
+      method: 'POST',
+      body: JSON.stringify({ display: targetDisplay }),
+    });
+    await loadReviews();
     showNotice('Review visibility updated.');
   } catch (error) {
     showError(error.message);
+  } finally {
+    button.disabled = false;
   }
 }
 
 async function deleteReview(id, button) {
   if (!confirm('Delete this review?')) return;
+  button.disabled = true;
   try {
     await api(`/api/admin/reviews/${id}`, { method: 'DELETE' });
-    button.closest('.record-card').remove();
+    await loadReviews();
     showNotice('Review deleted.');
   } catch (error) {
     showError(error.message);
+  } finally {
+    button.disabled = false;
   }
 }
 
 async function deleteRecord(type, id, button) {
   if (!confirm('Delete this record?')) return;
+  const endpoint = type === 'quote' ? 'quotes' : type === 'message' ? 'messages' : '';
+  if (!endpoint) {
+    showError('Unknown record type.');
+    return;
+  }
+  button.disabled = true;
   try {
-    await api(`/api/admin/${type}/${id}`, { method: 'DELETE' });
-    button.closest('.record-card').remove();
+    await api(`/api/admin/${endpoint}/${id}`, { method: 'DELETE' });
+    if (activeView === 'dashboard') await loadSummary();
+    else await loadRecords(activeView);
     showNotice('Record deleted.');
   } catch (error) {
     showError(error.message);
+  } finally {
+    button.disabled = false;
   }
 }
 
@@ -282,7 +300,11 @@ async function loadSummary() {
 }
 
 async function loadRecords(type) {
-  const data = await api(`/api/admin/${type}?page=${pages[type]}&limit=20`);
+  let data = await api(`/api/admin/${type}?page=${pages[type]}&limit=20`);
+  if (!data.items.length && data.page > 1) {
+    pages[type] = data.page - 1;
+    data = await api(`/api/admin/${type}?page=${pages[type]}&limit=20`);
+  }
   renderRecords(document.getElementById(`${type}-list`), data.items, type === 'quotes' ? 'quote' : 'message');
   document.getElementById(`${type}-total`).textContent = `${data.total} total`;
   document.getElementById(`${type}-page`).textContent = `Page ${data.page} of ${data.pages}`;
@@ -294,6 +316,7 @@ async function loadReviews() {
   const data = await api('/api/admin/reviews');
   const container = document.getElementById('reviews-list');
   container.replaceChildren();
+  document.getElementById('reviews-total').textContent = `${data.items.length} total`;
   if (!data.items.length) {
     const empty = document.createElement('p');
     empty.className = 'empty-state';
@@ -301,9 +324,86 @@ async function loadReviews() {
     container.append(empty);
     return;
   }
-  document.getElementById('reviews-total').textContent = `${data.items.length} total`;
   data.items.forEach((record) => container.append(createReviewCard(record)));
 }
+
+const reviewCreateForm = document.getElementById('review-create-form');
+const adminRatingGroup = document.getElementById('admin-review-rating');
+const adminRatingValue = document.getElementById('admin-rating-value');
+const adminRatingInput = reviewCreateForm.querySelector('input[name="rating"]');
+const adminRatingButtons = [...adminRatingGroup.querySelectorAll('button')];
+let selectedAdminRating = '';
+
+function renderAdminRating(rating) {
+  adminRatingButtons.forEach((button) => {
+    const value = Number(button.value);
+    button.classList.toggle('is-filled', value <= rating);
+    button.setAttribute('aria-checked', String(value === Number(selectedAdminRating)));
+    button.tabIndex = value === Number(selectedAdminRating || 1) ? 0 : -1;
+  });
+}
+
+function setAdminRating(rating) {
+  selectedAdminRating = String(rating);
+  adminRatingInput.value = selectedAdminRating;
+  adminRatingValue.textContent = `${rating} out of 5`;
+  renderAdminRating(rating);
+}
+
+adminRatingGroup.addEventListener('pointerleave', () => renderAdminRating(Number(selectedAdminRating)));
+adminRatingGroup.addEventListener('focusout', (event) => {
+  if (!adminRatingGroup.contains(event.relatedTarget)) renderAdminRating(Number(selectedAdminRating));
+});
+adminRatingButtons.forEach((button, index) => {
+  button.addEventListener('pointerenter', () => renderAdminRating(Number(button.value)));
+  button.addEventListener('focus', () => renderAdminRating(Number(button.value)));
+  button.addEventListener('click', () => setAdminRating(button.value));
+  button.addEventListener('keydown', (event) => {
+    let nextIndex = index;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') nextIndex = Math.min(index + 1, adminRatingButtons.length - 1);
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') nextIndex = Math.max(index - 1, 0);
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = adminRatingButtons.length - 1;
+    else return;
+    event.preventDefault();
+    adminRatingButtons[nextIndex].focus();
+    setAdminRating(adminRatingButtons[nextIndex].value);
+  });
+});
+
+reviewCreateForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const error = document.getElementById('review-create-error');
+  const submit = form.querySelector('button[type="submit"]');
+  error.hidden = true;
+  if (!selectedAdminRating) {
+    error.textContent = 'Please select a rating.';
+    error.hidden = false;
+    return;
+  }
+  submit.disabled = true;
+  submit.textContent = 'Saving…';
+  try {
+    const formData = new FormData(form);
+    await api('/api/admin/reviews', {
+      method: 'POST',
+      body: JSON.stringify(Object.fromEntries(formData.entries())),
+    });
+    form.reset();
+    selectedAdminRating = '';
+    adminRatingValue.textContent = 'Choose a rating';
+    renderAdminRating(0);
+    await loadReviews();
+    showNotice('Review saved. Show it on the website when you are ready.');
+  } catch (requestError) {
+    error.textContent = requestError.message;
+    error.hidden = false;
+  } finally {
+    submit.disabled = false;
+    submit.textContent = 'Save review';
+  }
+});
 
 async function loadView(view) {
   activeView = view;
@@ -391,11 +491,27 @@ loginForm.addEventListener('submit', async (event) => {
 });
 
 document.querySelectorAll('[data-view]').forEach((button) => {
-  button.addEventListener('click', () => { void loadView(button.dataset.view); });
+  button.addEventListener('click', () => {
+    void loadView(button.dataset.view);
+    closeMobileNavigation();
+  });
 });
 
 document.getElementById('logout-button').addEventListener('click', () => { void signOut(); });
 document.getElementById('enable-notifications').addEventListener('click', () => { void requestNotifications(); });
+
+const mobileNavigationToggle = document.getElementById('mobile-nav-toggle');
+const sidebarMenu = document.getElementById('sidebar-menu');
+function closeMobileNavigation() {
+  sidebarMenu.classList.remove('is-open');
+  mobileNavigationToggle.setAttribute('aria-expanded', 'false');
+  mobileNavigationToggle.setAttribute('aria-label', 'Open admin navigation');
+}
+mobileNavigationToggle.addEventListener('click', () => {
+  const isOpen = sidebarMenu.classList.toggle('is-open');
+  mobileNavigationToggle.setAttribute('aria-expanded', String(isOpen));
+  mobileNavigationToggle.setAttribute('aria-label', isOpen ? 'Close admin navigation' : 'Open admin navigation');
+});
 
 ['quotes', 'messages'].forEach((type) => {
   document.getElementById(`${type}-prev`).addEventListener('click', () => {

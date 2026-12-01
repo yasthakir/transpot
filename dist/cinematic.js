@@ -45,7 +45,8 @@
   let loaderGone = false;
   const hideLoader = () => { if (loaderGone) return; loaderGone = true; loader.classList.add('is-done'); };
   const poster = $('.hero__poster');
-  if (poster.complete) setTimeout(hideLoader, 400); else poster.addEventListener('load', () => setTimeout(hideLoader, 300));
+  if (poster?.complete) setTimeout(hideLoader, 400);
+  else if (poster) poster.addEventListener('load', () => setTimeout(hideLoader, 300));
   setTimeout(hideLoader, 2500);
 
   hv.muted = true; hv.pause();
@@ -191,11 +192,14 @@
     };
   } else if (jv) { jv.style.display = 'none'; }
 
-  /* ---------- Marquee: duplicate for seamless loop ---------- */
-  const mt = $('.marquee__track');
-  if (mt && !reduce) {
-    $$(':scope > .review', mt).forEach(n => { const c = n.cloneNode(true); c.setAttribute('aria-hidden', 'true'); mt.appendChild(c); });
-    // keep 4 originals + 4 clones: loop distance = half
+  /* ---------- Marquee: duplicate for seamless left-to-right loop ---------- */
+  function setupMarquee() {
+    const mt = $('#reviews-track');
+    if (!mt || reduce) return;
+    const originals = $$(':scope > .review', mt);
+    if (!originals.length) return;
+    originals.forEach(n => { const clone = n.cloneNode(true); clone.setAttribute('aria-hidden', 'true'); mt.appendChild(clone); });
+    mt.style.animation = 'marquee-ltr 40s linear infinite';
   }
 
   /* ---------- Hero mouse parallax (desktop only) ---------- */
@@ -206,4 +210,161 @@
       copy.style.transform = `translate3d(${x * -8}px,${y * -6}px,0)`;
     });
   }
+
+  /* ---------- Add review popup ---------- */
+  const openReviewBtn = $('#open-review-popup');
+  const popup = $('#review-popup');
+  const closeReviewBtn = $('#close-review-popup');
+  const reviewForm = $('#review-form');
+  const reviewError = $('#review-error');
+  const reviewSuccess = $('#review-success');
+  const reviewsError = $('#reviews-error');
+  const ratingInput = $('input[name="rating"]', reviewForm);
+  const ratingError = $('#rating-error');
+  const starRating = $('#star-rating');
+  const ratingValue = $('#rating-value');
+  const starButtons = $$('#star-rating button');
+  let selectedRating = '';
+
+  const renderRating = rating => {
+    starButtons.forEach(button => {
+      const value = Number(button.value);
+      button.classList.toggle('is-filled', value <= rating);
+      button.setAttribute('aria-checked', String(value === Number(selectedRating)));
+      button.tabIndex = value === Number(selectedRating || 1) ? 0 : -1;
+    });
+  };
+  const setRating = rating => {
+    selectedRating = String(rating);
+    ratingInput.value = selectedRating;
+    ratingValue.textContent = `${rating} out of 5`;
+    ratingError.hidden = true;
+    renderRating(rating);
+  };
+
+  const openPopup = () => { reviewSuccess.hidden = true; popup.hidden = false; };
+  const closePopup = () => {
+    popup.hidden = true;
+    reviewForm.reset();
+    ratingInput.value = '';
+    ratingError.hidden = true;
+    reviewError.hidden = true;
+    selectedRating = '';
+    ratingValue.textContent = 'Choose a rating';
+    renderRating(0);
+  };
+  addEventListener('keydown', event => { if (event.key === 'Escape' && !popup.hidden) closePopup(); });
+  openReviewBtn?.addEventListener('click', openPopup);
+  closeReviewBtn?.addEventListener('click', closePopup);
+  popup?.addEventListener('click', event => { if (event.target === popup) closePopup(); });
+
+  starRating?.addEventListener('pointerleave', () => renderRating(Number(selectedRating)));
+  starRating?.addEventListener('focusout', event => {
+    if (!starRating.contains(event.relatedTarget)) renderRating(Number(selectedRating));
+  });
+
+  starButtons.forEach((button, index) => {
+    button.addEventListener('pointerenter', () => renderRating(Number(button.value)));
+    button.addEventListener('focus', () => renderRating(Number(button.value)));
+    button.addEventListener('click', () => {
+      setRating(button.value);
+    });
+    button.addEventListener('keydown', event => {
+      let nextIndex = index;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowUp') nextIndex = Math.min(index + 1, starButtons.length - 1);
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') nextIndex = Math.max(index - 1, 0);
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = starButtons.length - 1;
+      else return;
+      event.preventDefault();
+      starButtons[nextIndex].focus();
+      setRating(starButtons[nextIndex].value);
+    });
+  });
+
+  async function loadPublicReviews() {
+    const track = $('#reviews-track');
+    if (!track) return;
+    try {
+      const response = await fetch('/api/reviews/public');
+      if (!response.ok) throw new Error('Reviews could not be loaded. Please try again later.');
+      const { items } = await response.json();
+      track.replaceChildren();
+      reviewsError.hidden = true;
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'review-empty';
+        empty.textContent = 'No published reviews yet. Be the first to share your experience.';
+        track.append(empty);
+        return;
+      }
+      items.forEach(review => {
+        const card = document.createElement('article');
+        card.className = 'review';
+        const stars = document.createElement('div');
+        stars.className = 'stars';
+        stars.setAttribute('aria-label', `${review.rating} out of 5 stars`);
+        stars.textContent = '★'.repeat(Math.floor(review.rating)) + (review.rating % 1 ? '½' : '');
+        const text = document.createElement('p');
+        text.textContent = review.text;
+        const footer = document.createElement('footer');
+        const name = document.createElement('strong');
+        name.textContent = review.name;
+        const location = document.createElement('small');
+        location.textContent = review.location;
+        footer.append(name, location);
+        card.append(stars, text);
+        if (review.highlight) {
+          const highlight = document.createElement('span');
+          highlight.className = 'review-highlight';
+          highlight.textContent = review.highlight;
+          card.append(highlight);
+        }
+        card.append(footer);
+        track.append(card);
+      });
+      setupMarquee();
+    } catch (error) {
+      console.error('Failed to load reviews', error);
+      reviewsError.textContent = error.message || 'Reviews could not be loaded. Please try again later.';
+      reviewsError.hidden = false;
+    }
+  }
+
+  reviewForm?.addEventListener('submit', async event => {
+    event.preventDefault();
+    reviewError.hidden = true;
+    reviewSuccess.hidden = true;
+    if (!selectedRating) { ratingError.hidden = false; return; }
+    const submit = reviewForm.querySelector('button[type="submit"]');
+    const originalText = submit.textContent;
+    submit.disabled = true;
+    submit.textContent = 'Submitting…';
+    try {
+      const formData = new FormData(reviewForm);
+      const response = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: String(formData.get('name') || '').trim(),
+          location: String(formData.get('location') || '').trim(),
+          rating: selectedRating,
+          text: String(formData.get('text') || '').trim(),
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Could not submit review.');
+      closePopup();
+      reviewSuccess.textContent = 'Thanks for your review. It has been sent to the team for approval before it appears on the website.';
+      reviewSuccess.hidden = false;
+    } catch (error) {
+      reviewError.textContent = error.message || 'Could not connect to the server.';
+      reviewError.hidden = false;
+    } finally {
+      submit.disabled = false;
+      submit.textContent = originalText;
+    }
+  });
+
+  loadPublicReviews();
 })();
