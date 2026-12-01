@@ -1323,5 +1323,54 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
   </div>
 </div>
 
+<script>
+/* ---------- Cookie consent ---------- */
+(function(){
+  const banner = $('#cookie-banner');
+  const panel = $('#cookie-settings-panel');
+  const acceptAll = $('#cookie-accept-all');
+  const rejectAll = $('#cookie-reject-all');
+  const settingsBtn = $('#cookie-settings');
+  const backBtn = $('#cookie-back');
+  const saveExit = $('#cookie-save-exit');
+  const closeBtn = $('#cookie-close');
+  const COOKIE_NAME = 'srk_cookie_consent';
+  const defaults = { essential: true, preferences: false, analytics: false, marketing: false };
+  function getConsent(){
+    try{
+      const m = document.cookie.match('(?:^|; )'+COOKIE_NAME+'=([^;]*)');
+      return m ? JSON.parse(decodeURIComponent(m[1])) : null;
+    }catch(e){ return null; }
+  }
+  function setConsent(obj, days=365){
+    const d = new Date(); d.setTime(d.getTime()+days*24*60*60*1000);
+    document.cookie = COOKIE_NAME+'='+encodeURIComponent(JSON.stringify(obj))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
+  }
+  function showBanner(){ banner.hidden = false; panel.hidden = true; }
+  function hideAll(){ banner.hidden = true; panel.hidden = true; }
+  if(!getConsent()) showBanner();
+  acceptAll?.addEventListener('click',()=>{ setConsent({...defaults, preferences:true, analytics:true, marketing:true}); hideAll(); });
+  rejectAll?.addEventListener('click',()=>{ setConsent({...defaults}); hideAll(); });
+  settingsBtn?.addEventListener('click',()=>{ banner.hidden = true; panel.hidden = false; });
+  backBtn?.addEventListener('click',()=>{ panel.hidden = true; banner.hidden = false; });
+  closeBtn?.addEventListener('click',()=>{ hideAll(); });
+  saveExit?.addEventListener('click',()=>{
+    setConsent({
+      essential: true,
+      preferences: $('#pref-cookies').checked,
+      analytics: $('#analytics-cookies').checked,
+      marketing: $('#marketing-cookies').checked
+    });
+    hideAll();
+  });
+  const consent = getConsent();
+  if(consent){
+    $('#pref-cookies').checked = !!consent.preferences;
+    $('#analytics-cookies').checked = !!consent.analytics;
+    $('#marketing-cookies').checked = !!consent.marketing;
+  }
+})();
+</script>
+
 </body>
 </html>
