@@ -1284,7 +1284,7 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Could not submit review.');
       closePopup();
-      reviewSuccess.textContent = 'Thanks for your review. It has been sent to the team for approval before it appears on the website.';
+      reviewSuccess.textContent = 'Thanks for your review.';
       reviewSuccess.hidden = false;
     } catch (error) {
       reviewError.textContent = error.message || 'Could not connect to the server.';
