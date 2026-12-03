@@ -132,7 +132,7 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
 .hero__media{position:absolute;inset:0;z-index:-1}
 .hero__media>*{position:absolute;inset:0;width:100%;height:100%}
 .hero__poster,.hero__video{object-fit:cover;object-position:42% 50%}
-.hero__video{opacity:0;transition:opacity .8s ease}
+.hero__video{opacity:0;transition:opacity .2s ease}
 .hero.is-playing .hero__video{opacity:1}
 .hero__shade{background:
   linear-gradient(90deg,rgba(6,6,7,.88) 0%,rgba(6,6,7,.6) 38%,rgba(6,6,7,.12) 70%,rgba(6,6,7,.25) 100%),
@@ -956,6 +956,7 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
   const hero = $('#hero'), hv = $('#hero-video'), loader = $('#hero-loader');
   const htrack = $('#hero-track'), hbar = $('#hero-bar'), cue = $('#scroll-cue');
   const chaps = $$('.chap', hero);
+  const chapterDuration = Math.max(...chaps.map(c => +c.dataset.to));
   const dotsEl = $('#hero-dots');
   const sceneChaps = chaps.filter(c => +c.dataset.from > 0);
   const dots = sceneChaps.map((c, i) => { const d = document.createElement('span'); d.textContent = '0' + (i + 1); dotsEl.appendChild(d); return d; });
@@ -966,15 +967,24 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
   else if (poster) poster.addEventListener('load', () => setTimeout(hideLoader, 300));
   setTimeout(hideLoader, 2500);
 
-  hv.muted = true; hv.pause();
+  hv.muted = true;
   let hReady = false, hSeeking = false;
   const setHeroSource = () => {
-    const src = U(isMobile() ? hv.dataset.srcMobile : hv.dataset.srcDesktop);
-    if (hv.getAttribute('src') === src) return;
-    hReady = false; hSeeking = false;
-    hero.classList.remove('is-playing');
-    hv.src = src;
-    hv.load();
+    const mobile = isMobile();
+    const src = U(mobile ? hv.dataset.srcMobile : hv.dataset.srcDesktop);
+    hv.autoplay = mobile;
+    hv.loop = mobile;
+    if (hv.getAttribute('src') !== src) {
+      hReady = false; hSeeking = false;
+      hero.classList.remove('is-playing');
+      hv.src = src;
+      hv.load();
+    }
+    if (mobile) {
+      hv.play().catch(error => console.error('Mobile hero video playback failed.', error));
+    } else {
+      hv.pause();
+    }
   };
   hv.addEventListener('loadedmetadata', () => { hReady = true; });
   hv.addEventListener('loadeddata', () => { hero.classList.add('is-playing'); hideLoader(); });
@@ -1002,11 +1012,13 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
     (function hLoop() {
       if (hOn) {
         const target = hProgress(); hCur += (target - hCur) * (reduce ? 1 : 0.14); if (Math.abs(target - hCur) < 0.0004) hCur = target;
-        const t = Math.min(DUR() - 0.04, warp(hCur));
-        if (hReady && !hSeeking && Math.abs(hv.currentTime - t) > 0.02) { hSeeking = true; hv.currentTime = t; }
-        hbar.style.transform = `scaleY(${hCur})`;
+        const mobilePlaying = isMobile() && !hv.paused && hv.duration;
+        const progress = mobilePlaying ? hv.currentTime / DUR() : hCur;
+        const t = mobilePlaying ? progress * chapterDuration : Math.min(DUR() - 0.04, warp(hCur));
+        if (hReady && !mobilePlaying && !hSeeking && Math.abs(hv.currentTime - t) > 0.02) { hSeeking = true; hv.currentTime = t; }
+        hbar.style.transform = `scaleY(${progress})`;
         setChap(t);
-        cue.classList.toggle('is-hidden', hCur > 0.02);
+        cue.classList.toggle('is-hidden', progress > 0.02);
       }
       requestAnimationFrame(hLoop);
     })();
