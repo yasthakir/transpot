@@ -459,7 +459,7 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
 @media (max-width:640px){
   .hero__stage{display:flex;align-items:center;background:#000}
   .hero__media{inset:0;width:100%;height:100%;overflow:hidden}
-  .hero__poster,.hero__video{object-position:56% 50%;transform:scale(1.08);transform-origin:56% 50%}
+  .hero__poster,.hero__video{object-position:56% 50%}
   .hero__shade{background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.2) 85%),linear-gradient(0deg,rgba(0,0,0,.82),transparent 55%),linear-gradient(180deg,rgba(0,0,0,.5),transparent 30%)}
   .hero__vignette,.hero__bars{display:none}
   .chap,.hero__copy.chap{left:var(--pad);right:var(--pad);max-width:none}
@@ -661,6 +661,7 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
   <div class="hero__track" id="hero-track">
     <div class="hero__stage">
       <div class="hero__media" aria-hidden="true">
+        <img class="hero__poster" src="/images/truck-front.jpg" alt="" fetchpriority="high">
         <video class="hero__video" id="hero-video" muted playsinline webkit-playsinline preload="auto"
                data-src-desktop="/videos/truckdesktop.mp4" data-src-mobile="/videos/truckmobile.mp4"></video>
         <div class="hero__shade"></div>
@@ -739,7 +740,7 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
     </div>
     <div class="about__visual" data-reveal>
       <div class="reveal-img" data-parallax-img>
-        <img src="/about_hero.png" alt="SinghRJ Transport truck on a scenic road" loading="lazy" decoding="async" width="1024" height="1024">
+        <img src="/images/truck-side.jpg" alt="SinghRJ Transport truck at its depot" loading="lazy" decoding="async" width="1728" height="2304">
       </div>
     </div>
   </div>
@@ -754,22 +755,22 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
       <p class="lead" data-reveal>Choose full-load, part-load, express and regional options for UK consignments.</p>
     </div>
     <div class="cards">
-      <a href="services.html" class="card tilt" data-reveal style="--img:url(/orange_truck.png)">
+      <a href="services.html" class="card tilt" data-reveal style="--img:url(/images/warehouse-truck.jpg)">
         <div class="card__img"></div>
         <div class="card__icon"><svg class="ic"><use href="#i-truck"/></svg></div>
         <div class="card__body"><span class="card__n">01</span><h3>Full Truckload (FTL)</h3><p>Dedicated trucks for large shipments with direct delivery and no stops.</p><span class="more">Learn More <svg class="ic"><use href="#i-arrow"/></svg></span></div>
       </a>
-      <a href="services.html" class="card tilt" data-reveal style="--img:url(/contact_hero_truck.webp)">
+      <a href="services.html" class="card tilt" data-reveal style="--img:url(/images/fleet-lineup.webp)">
         <div class="card__img"></div>
         <div class="card__icon"><svg class="ic"><use href="#i-package"/></svg></div>
         <div class="card__body"><span class="card__n">02</span><h3>Part Truckload (PTL)</h3><p>Cost-effective solution for smaller shipments that don't require a full truck.</p><span class="more">Learn More <svg class="ic"><use href="#i-arrow"/></svg></span></div>
       </a>
-      <a href="services.html" class="card tilt" data-reveal style="--img:url(/about_hero.png)">
+      <a href="services.html" class="card tilt" data-reveal style="--img:url(/images/truck-rear.jpg)">
         <div class="card__img"></div>
         <div class="card__icon"><svg class="ic"><use href="#i-clock"/></svg></div>
         <div class="card__body"><span class="card__n">03</span><h3>Express Delivery</h3><p>Time-critical deliveries with fast transit and priority handling.</p><span class="more">Learn More <svg class="ic"><use href="#i-arrow"/></svg></span></div>
       </a>
-      <a href="services.html" class="card tilt" data-reveal style="--img:url(/service_hero_truck.png)">
+      <a href="services.html" class="card tilt" data-reveal style="--img:url(/images/truck-front.jpg)">
         <div class="card__img"></div>
         <div class="card__icon"><svg class="ic"><use href="#i-pin"/></svg></div>
         <div class="card__body"><span class="card__n">04</span><h3>Regional Transport</h3><p>Reliable and frequent transport across all major UK regions.</p><span class="more">Learn More <svg class="ic"><use href="#i-arrow"/></svg></span></div>
@@ -784,7 +785,7 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
   <div class="journey__track">
     <div class="journey__stage">
       <div class="journey__media" aria-hidden="true">
-        <img class="journey__fallback" src="/img/road.jpg" alt="" loading="lazy">
+        <img class="journey__fallback" src="/images/depot-aerial.jpg" alt="" loading="lazy">
         <video id="journey-video" muted playsinline webkit-playsinline preload="auto"
                data-src-desktop="/videos/truckdesktop.mp4" data-src-mobile="/videos/truckmobile.mp4" tabindex="-1"></video>
         <div class="journey__shade"></div>
@@ -875,7 +876,7 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
 <section class="cta section" id="contact">
   <div class="wrap">
     <div class="cta__box" data-reveal>
-      <div class="cta__bg" style="--img:url(/img/road.jpg)"></div>
+      <div class="cta__bg" style="--img:url(/images/depot-aerial.jpg)"></div>
       <div class="road road--cta"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="cta__inner">
         <span class="pill">Start Today</span>
