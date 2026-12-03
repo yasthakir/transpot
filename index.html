@@ -271,7 +271,7 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
 .marquee::before,.marquee::after{content:"";position:absolute;top:0;height:100%;width:120px;z-index:2;pointer-events:none}
 .marquee::before{left:0;background:linear-gradient(to right,#090b0a,transparent)}
 .marquee::after{right:0;background:linear-gradient(to left,#090b0a,transparent)}
-.marquee__track{display:flex;gap:22px;width:max-content;animation:marquee-ltr 40s linear infinite;padding:20px 0;will-change:transform}
+.marquee__track{display:flex;gap:22px;width:max-content;animation:marquee-ltr 20s linear infinite;padding:20px 0;will-change:transform}
 .marquee:hover .marquee__track,.marquee:focus .marquee__track{animation-play-state:paused}
 @keyframes marquee-ltr{from{transform:translateX(calc(-50% - 11px));}to{transform:translateX(0);}}
 
@@ -1128,7 +1128,7 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
     const originals = $$(':scope > .review', mt);
     if (!originals.length) return;
     originals.forEach(n => { const clone = n.cloneNode(true); clone.setAttribute('aria-hidden', 'true'); mt.appendChild(clone); });
-    mt.style.animation = 'marquee-ltr 40s linear infinite';
+    mt.style.animation = 'marquee-ltr 15s linear infinite';
   }
 
   /* ---------- Hero mouse parallax (desktop only) ---------- */
